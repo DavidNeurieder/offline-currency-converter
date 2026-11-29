@@ -31,6 +31,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +48,8 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -78,6 +83,13 @@ fun ConversionCard(
     modifier: Modifier = Modifier,
     detectionInfo: String? = null
 ) {
+    var amountField by remember { mutableStateOf(TextFieldValue(amount, TextRange(amount.length))) }
+    // Restore externally changed amounts (including clear) without resetting selection on edits.
+    LaunchedEffect(amount) {
+        if (amount != amountField.text) {
+            amountField = TextFieldValue(amount, TextRange(amount.length))
+        }
+    }
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
 
@@ -128,8 +140,22 @@ fun ConversionCard(
             Spacer(modifier = Modifier.height(16.dp))
 
             OutlinedTextField(
-                value = amount,
-                onValueChange = onAmountChange,
+                value = amountField,
+                onValueChange = { edited ->
+                    val locale = java.util.Locale.getDefault()
+                    val formatted = NumberFormatter.formatEditedInput(edited.text, locale)
+                    fun map(offset: Int) = NumberFormatter.mapInputOffset(
+                        edited.text, formatted, offset, locale
+                    )
+                    amountField = edited.copy(
+                        text = formatted,
+                        selection = TextRange(map(edited.selection.start), map(edited.selection.end)),
+                        composition = edited.composition?.let {
+                            TextRange(map(it.start), map(it.end))
+                        }
+                    )
+                    if (formatted != amount) onAmountChange(formatted)
+                },
                 label = { Text(stringResource(R.string.amount)) },
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal,
