@@ -496,7 +496,7 @@ private fun ThemeSection(
                     expanded = expanded,
                     onDismissRequest = { expanded = false }
                 ) {
-                    listOf("system", "light", "dark").forEach { mode ->
+                    listOf("system", "light", "dark", "high_contrast").forEach { mode ->
                         DropdownMenuItem(
                             text = { Text(getThemeModeDisplayName(mode)) },
                             onClick = {
@@ -517,6 +517,7 @@ private fun getThemeModeDisplayName(mode: String): String {
     return when (mode) {
         "light" -> stringResource(R.string.theme_light)
         "dark" -> stringResource(R.string.theme_dark)
+        "high_contrast" -> stringResource(R.string.theme_high_contrast)
         else -> stringResource(R.string.theme_system)
     }
 }

@@ -76,5 +76,6 @@
     <string name="theme_system">सिस्टम का अनुसरण करें</string>
     <string name="theme_light">हल्का</string>
     <string name="theme_dark">गहरा</string>
+    <string name="theme_high_contrast">उच्च कंट्रास्ट</string>
     <string name="retry">पुनः प्रयास करें</string>
 </resources>

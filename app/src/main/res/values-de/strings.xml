@@ -76,5 +76,6 @@
     <string name="theme_system">System folgen</string>
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
+    <string name="theme_high_contrast">Hoher Kontrast</string>
     <string name="retry">Erneut versuchen</string>
 </resources>

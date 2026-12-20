@@ -76,5 +76,6 @@
     <string name="theme_system">Systeem volgen</string>
     <string name="theme_light">Licht</string>
     <string name="theme_dark">Donker</string>
+    <string name="theme_high_contrast">Hoog contrast</string>
     <string name="retry">Opnieuw</string>
 </resources>

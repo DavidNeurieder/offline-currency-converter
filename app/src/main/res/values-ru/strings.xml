@@ -76,5 +76,6 @@
     <string name="theme_system">Следовать системе</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
+    <string name="theme_high_contrast">Высокий контраст</string>
     <string name="retry">Повторить</string>
 </resources>

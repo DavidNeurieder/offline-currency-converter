@@ -76,5 +76,6 @@
     <string name="theme_system">اتبع النظام</string>
     <string name="theme_light">فاتح</string>
     <string name="theme_dark">داكن</string>
+    <string name="theme_high_contrast">تباين عالٍ</string>
     <string name="retry">إعادة المحاولة</string>
 </resources>

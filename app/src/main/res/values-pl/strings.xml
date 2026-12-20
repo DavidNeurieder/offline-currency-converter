@@ -76,5 +76,6 @@
     <string name="theme_system">Według systemu</string>
     <string name="theme_light">Jasny</string>
     <string name="theme_dark">Ciemny</string>
+    <string name="theme_high_contrast">Wysoki kontrast</string>
     <string name="retry">Ponów</string>
 </resources>

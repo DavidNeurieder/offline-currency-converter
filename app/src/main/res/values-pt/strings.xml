@@ -76,5 +76,6 @@
     <string name="theme_system">Seguir Sistema</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Escuro</string>
+    <string name="theme_high_contrast">Alto contraste</string>
     <string name="retry">Tentar novamente</string>
 </resources>

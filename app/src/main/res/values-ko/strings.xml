@@ -76,5 +76,6 @@
     <string name="theme_system">시스템 따르기</string>
     <string name="theme_light">밝게</string>
     <string name="theme_dark">어둡게</string>
+    <string name="theme_high_contrast">고대비</string>
     <string name="retry">다시 시도</string>
 </resources>

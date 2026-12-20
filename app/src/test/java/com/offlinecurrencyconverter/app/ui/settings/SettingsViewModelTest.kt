@@ -232,6 +232,15 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `onThemeModeChange saves high contrast mode`() = runTest {
+        viewModel.onThemeModeChange("high_contrast")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals("high_contrast", viewModel.uiState.value.themeMode)
+        coVerify { preferencesManager.saveThemeMode("high_contrast") }
+    }
+
+    @Test
     fun `clearSyncStatus clears historical status`() = runTest {
         coEvery { syncHistoricalRatesUseCase(force = true) } returns Result.failure(Exception("Error"))
 

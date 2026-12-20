@@ -76,5 +76,6 @@
     <string name="theme_system">システムに従う</string>
     <string name="theme_light">ライト</string>
     <string name="theme_dark">ダーク</string>
+    <string name="theme_high_contrast">ハイコントラスト</string>
     <string name="retry">再試行</string>
 </resources>
