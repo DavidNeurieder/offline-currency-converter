@@ -16,6 +16,10 @@ class CurrencyInitializer @Inject constructor(
     companion object {
         val DEFAULT_FAVORITES = listOf("USD", "EUR", "GBP", "JPY", "CNY")
         private const val CURRENCY_REFRESH_INTERVAL_MS = 7L * 24 * 60 * 60 * 1000
+
+        // Bump when the persisted currency list must be rebuilt, e.g. when
+        // non-fiat assets (crypto, metals) were dropped from the API response.
+        private const val CURRENCY_LIST_VERSION = 1
     }
 
     private val initMutex = Mutex()
@@ -25,9 +29,11 @@ class CurrencyInitializer @Inject constructor(
         val hasCurrencies = currencyRepository.hasCurrencies()
         val lastInstalledVersion = preferencesManager.lastInstalledVersion.first()
         val lastRefreshed = preferencesManager.currenciesLastRefreshed.first()
+        val listVersion = preferencesManager.currencyListVersion.first()
 
         val isStale = force || !isInitialized || !hasCurrencies ||
             lastInstalledVersion < BuildConfig.VERSION_CODE ||
+            listVersion < CURRENCY_LIST_VERSION ||
             System.currentTimeMillis() - lastRefreshed > CURRENCY_REFRESH_INTERVAL_MS
 
         if (isStale) {
@@ -35,6 +41,7 @@ class CurrencyInitializer @Inject constructor(
             if (result.isSuccess) {
                 preferencesManager.setCurrenciesInitialized(true)
                 preferencesManager.setCurrenciesLastRefreshed(System.currentTimeMillis())
+                preferencesManager.saveCurrencyListVersion(CURRENCY_LIST_VERSION)
             }
             seedDefaultFavoritesIfNeeded()
             result

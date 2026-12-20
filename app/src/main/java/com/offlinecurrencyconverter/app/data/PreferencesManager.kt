@@ -38,6 +38,7 @@ class PreferencesManager @Inject constructor(
         val CHART_DATE_RANGE = intPreferencesKey("chart_date_range")
         val LAST_INSTALLED_VERSION = intPreferencesKey("last_installed_version")
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val CURRENCY_LIST_VERSION = intPreferencesKey("currency_list_version")
     }
 
     companion object {
@@ -94,6 +95,10 @@ class PreferencesManager @Inject constructor(
 
     val themeMode: Flow<String> = dataStore.data.map { prefs ->
         prefs[Keys.THEME_MODE] ?: "system"
+    }
+
+    val currencyListVersion: Flow<Int> = dataStore.data.map { prefs ->
+        prefs[Keys.CURRENCY_LIST_VERSION] ?: 0
     }
 
     suspend fun saveSourceCurrency(code: String) {
@@ -177,6 +182,12 @@ class PreferencesManager @Inject constructor(
     suspend fun saveThemeMode(mode: String) {
         dataStore.edit { prefs ->
             prefs[Keys.THEME_MODE] = mode
+        }
+    }
+
+    suspend fun saveCurrencyListVersion(version: Int) {
+        dataStore.edit { prefs ->
+            prefs[Keys.CURRENCY_LIST_VERSION] = version
         }
     }
 

@@ -48,6 +48,40 @@ class CurrencyInitializerTest {
     }
 
     @Test
+    fun `initializeIfNeeded refreshes when currency list version is outdated`() = runBlocking {
+        preferencesManager.currenciesInitializedValue = true
+        currencyRepository.hasCurrenciesValue = true
+        preferencesManager.favoritesInitializedValue = true
+        preferencesManager.currencyListVersionValue = 0
+        currencyRepository.fetchResult = Result.success(Unit)
+
+        val result = initializer.initializeIfNeeded()
+
+        assertTrue(result.isSuccess)
+        assertEquals(1, currencyRepository.fetchCallCount)
+        assertTrue(preferencesManager.saveCurrencyListVersionCalled)
+        assertEquals(
+            TestableCurrencyInitializer.CURRENCY_LIST_VERSION,
+            preferencesManager.currencyListVersionValue
+        )
+    }
+
+    @Test
+    fun `initializeIfNeeded does not save list version when fetch fails`() = runBlocking {
+        preferencesManager.currenciesInitializedValue = true
+        currencyRepository.hasCurrenciesValue = true
+        preferencesManager.favoritesInitializedValue = true
+        preferencesManager.currencyListVersionValue = 0
+        currencyRepository.fetchResult = Result.failure(Exception("Network error"))
+
+        val result = initializer.initializeIfNeeded()
+
+        assertTrue(result.isFailure)
+        assertEquals(false, preferencesManager.saveCurrencyListVersionCalled)
+        assertEquals(0, preferencesManager.currencyListVersionValue)
+    }
+
+    @Test
     fun `initializeIfNeeded no currencies in DB fetches currencies`() = runBlocking {
         preferencesManager.currenciesInitializedValue = true
         currencyRepository.hasCurrenciesValue = false
@@ -141,8 +175,10 @@ class CurrencyInitializerTest {
     private class MockPreferencesManager {
         var currenciesInitializedValue: Boolean = false
         var favoritesInitializedValue: Boolean = false
+        var currencyListVersionValue: Int = TestableCurrencyInitializer.CURRENCY_LIST_VERSION
         var setCurrenciesInitializedCalled = false
         var saveFavoritesInitializedCalled = false
+        var saveCurrencyListVersionCalled = false
 
         val currenciesInitialized: Flow<Boolean> = flowOf(false)
         val favoritesInitialized: Flow<Boolean> = flowOf(false)
@@ -155,8 +191,14 @@ class CurrencyInitializerTest {
             saveFavoritesInitializedCalled = true
         }
 
+        suspend fun saveCurrencyListVersion(version: Int) {
+            saveCurrencyListVersionCalled = true
+            currencyListVersionValue = version
+        }
+
         fun getInitializedValue(): Boolean = currenciesInitializedValue
         fun isFavoritesInitialized(): Boolean = favoritesInitializedValue
+        fun getCurrencyListVersion(): Int = currencyListVersionValue
     }
 
     private class MockCurrencyRepository {
@@ -196,14 +238,20 @@ class CurrencyInitializerTest {
         private val currencyRepository: MockCurrencyRepository,
         private val preferencesManager: MockPreferencesManager
     ) {
+        companion object {
+            const val CURRENCY_LIST_VERSION = 1
+        }
+
         suspend fun initializeIfNeeded(): Result<Unit> {
             val isInitialized = preferencesManager.getInitializedValue()
             val hasCurrencies = currencyRepository.hasCurrencies()
+            val listVersion = preferencesManager.getCurrencyListVersion()
 
-            if (!isInitialized || !hasCurrencies) {
+            if (!isInitialized || !hasCurrencies || listVersion < CURRENCY_LIST_VERSION) {
                 val result = currencyRepository.fetchAndSaveCurrenciesFromApi()
                 if (result.isSuccess) {
                     preferencesManager.setCurrenciesInitialized(true)
+                    preferencesManager.saveCurrencyListVersion(CURRENCY_LIST_VERSION)
                 }
                 seedDefaultFavoritesIfNeeded()
                 return result
