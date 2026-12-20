@@ -1,6 +1,7 @@
 package com.offlinecurrencyconverter.app.ui.components
 
-import java.math.BigInteger
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
@@ -114,6 +115,23 @@ object NumberFormatter {
                 it == symbols.groupingSeparator || it == ' '
         }
         return formatInput(filtered, locale)
+    }
+
+    /**
+     * Formats the text of an amount field while keeping cursor and selection in place.
+     *
+     * Text is left untouched while an IME composition is active: rewriting the text
+     * mid-composition breaks some keyboards. The committed text is formatted on the
+     * next callback, once composition has ended.
+     */
+    fun formatTextFieldValue(value: TextFieldValue, locale: Locale): TextFieldValue {
+        if (value.composition != null) return value
+        val formatted = formatEditedInput(value.text, locale)
+        fun map(offset: Int) = mapInputOffset(value.text, formatted, offset, locale)
+        return value.copy(
+            text = formatted,
+            selection = TextRange(map(value.selection.start), map(value.selection.end))
+        )
     }
 
     /** Anchor selection to significant characters on its right, ignoring inserted grouping. */

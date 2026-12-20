@@ -1,5 +1,7 @@
 package com.offlinecurrencyconverter.app.ui.components
 
+import android.widget.Toast
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,8 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.Canvas
-import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
@@ -32,37 +32,37 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import android.widget.Toast
 import com.offlinecurrencyconverter.app.R
 import com.offlinecurrencyconverter.app.domain.model.ConversionResult
 import com.offlinecurrencyconverter.app.domain.model.Currency
 import com.offlinecurrencyconverter.app.ui.convert.MultiCurrencyResult
-import java.text.DecimalFormat
+import java.util.Locale
 
 private val ResultAreaHeight = 132.dp
 
@@ -142,19 +142,13 @@ fun ConversionCard(
             OutlinedTextField(
                 value = amountField,
                 onValueChange = { edited ->
-                    val locale = java.util.Locale.getDefault()
-                    val formatted = NumberFormatter.formatEditedInput(edited.text, locale)
-                    fun map(offset: Int) = NumberFormatter.mapInputOffset(
-                        edited.text, formatted, offset, locale
-                    )
-                    amountField = edited.copy(
-                        text = formatted,
-                        selection = TextRange(map(edited.selection.start), map(edited.selection.end)),
-                        composition = edited.composition?.let {
-                            TextRange(map(it.start), map(it.end))
-                        }
-                    )
-                    if (formatted != amount) onAmountChange(formatted)
+                    val formatted = NumberFormatter.formatTextFieldValue(edited, Locale.getDefault())
+                    amountField = formatted
+                    // Wait for the IME to commit before notifying the view model, otherwise
+                    // the echoed amount would reset the field and cancel the composition.
+                    if (edited.composition == null && formatted.text != amount) {
+                        onAmountChange(formatted.text)
+                    }
                 },
                 label = { Text(stringResource(R.string.amount)) },
                 keyboardOptions = KeyboardOptions(
