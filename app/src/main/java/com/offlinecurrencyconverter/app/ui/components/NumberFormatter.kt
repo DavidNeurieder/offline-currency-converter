@@ -107,6 +107,28 @@ object NumberFormatter {
         return parsed != null && parsed >= 0
     }
 
+    fun formatEditedInput(input: String, locale: Locale): String {
+        val symbols = DecimalFormatSymbols.getInstance(locale)
+        val filtered = input.filter {
+            it.isDigit() || it == symbols.decimalSeparator ||
+                it == symbols.groupingSeparator || it == ' '
+        }
+        return formatInput(filtered, locale)
+    }
+
+    /** Anchor selection to significant characters on its right, ignoring inserted grouping. */
+    fun mapInputOffset(input: String, formatted: String, offset: Int, locale: Locale): Int {
+        val decimal = DecimalFormatSymbols.getInstance(locale).decimalSeparator
+        fun significant(char: Char) = char.isDigit() || char == decimal
+        val remaining = input.drop(offset.coerceIn(0, input.length)).count(::significant)
+        if (remaining == 0) return formatted.length
+        var seen = 0
+        for (index in formatted.indices.reversed()) {
+            if (significant(formatted[index]) && ++seen == remaining) return index
+        }
+        return 0
+    }
+
     fun formatInput(input: String): String = formatInput(input, Locale.getDefault())
 
     fun formatInput(input: String, locale: Locale): String {
