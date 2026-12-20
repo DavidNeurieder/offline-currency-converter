@@ -181,7 +181,9 @@ class ExchangeRateRepositoryImpl @Inject constructor(
             val body = response.body()
                 ?: return Result.failure(SyncErrorException(SyncError.EmptyResponse))
 
-            responseValidator.validateLatest(body, baseCurrency, targetCurrencies)
+            val supportedBody = responseValidator.filterSupportedCurrencies(body)
+
+            responseValidator.validateLatest(supportedBody, baseCurrency, targetCurrencies)
                 .getOrElse { error ->
                     Log.d(
                         TAG,
@@ -192,7 +194,7 @@ class ExchangeRateRepositoryImpl @Inject constructor(
                 }
 
             val currentTime = System.currentTimeMillis()
-            val rateEntities = body
+            val rateEntities = supportedBody
                 .filterNot { it.quote == baseCurrency }
                 .map { item ->
                     ExchangeRateEntity(
@@ -214,7 +216,7 @@ class ExchangeRateRepositoryImpl @Inject constructor(
             Log.d(
                 TAG,
                 "Rate sync: base=$baseCurrency requested=${requestedLabel(targetCurrencies)} " +
-                    "received=${body.size} validated=${body.size} stored=${rateEntities.size} " +
+                    "received=${body.size} validated=${supportedBody.size} stored=${rateEntities.size} " +
                     "duration=${System.currentTimeMillis() - startedAt}ms"
             )
             Result.success(Unit)
@@ -262,7 +264,9 @@ class ExchangeRateRepositoryImpl @Inject constructor(
             val body = response.body()
                 ?: return Result.failure(SyncErrorException(SyncError.EmptyResponse))
 
-            responseValidator.validateHistorical(body, BASE_CURRENCY, startDate, endDate)
+            val supportedBody = responseValidator.filterSupportedCurrencies(body)
+
+            responseValidator.validateHistorical(supportedBody, BASE_CURRENCY, startDate, endDate)
                 .getOrElse { error ->
                     Log.d(
                         TAG,
@@ -272,7 +276,7 @@ class ExchangeRateRepositoryImpl @Inject constructor(
                     return Result.failure(error)
                 }
 
-            val entities = body
+            val entities = supportedBody
                 .filterNot { it.quote == BASE_CURRENCY }
                 .map { item ->
                     HistoricalRateEntity(
@@ -286,7 +290,7 @@ class ExchangeRateRepositoryImpl @Inject constructor(
             Log.d(
                 TAG,
                 "History sync: base=$BASE_CURRENCY window=$startDate..$endDate " +
-                    "received=${body.size} validated=${body.size} stored=${entities.size} " +
+                    "received=${body.size} validated=${supportedBody.size} stored=${entities.size} " +
                     "duration=${System.currentTimeMillis() - startedAt}ms"
             )
             Result.success(Unit)

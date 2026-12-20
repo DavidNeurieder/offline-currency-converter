@@ -54,6 +54,29 @@ class ExchangeRateResponseValidatorTest {
     }
 
     @Test
+    fun `filterSupportedCurrencies drops assets that are not currencies`() = runTest {
+        val rates = listOf(
+            latestItem("EUR", "USD"),
+            latestItem("EUR", "BTC"),
+            latestItem("EUR", "XAU")
+        )
+
+        val filtered = validator().filterSupportedCurrencies(rates)
+
+        assertEquals(listOf("USD"), filtered.map { it.quote })
+    }
+
+    @Test
+    fun `filterSupportedCurrencies keeps rates when no currencies are stored`() = runTest {
+        coEvery { currencyRepository.getAllCurrencies() } returns flowOf(emptyList())
+        val rates = listOf(latestItem("EUR", "USD"), latestItem("EUR", "BTC"))
+
+        val filtered = validator().filterSupportedCurrencies(rates)
+
+        assertEquals(rates, filtered)
+    }
+
+    @Test
     fun `validateLatest accepts fully valid response`() = runTest {
         val rates = listOf(latestItem("EUR", "USD"), latestItem("EUR", "GBP"), latestItem("EUR", "JPY"))
 

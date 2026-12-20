@@ -25,7 +25,10 @@ data class CurrencyItem(
     @SerializedName("start_date")
     val startDate: String?,
     @SerializedName("end_date")
-    val endDate: String?
+    val endDate: String?,
+    /** Asset type reported by the API: "currency", "crypto" or "metal". */
+    @SerializedName("type")
+    val type: String? = null
 )
 
 @Deprecated("Use v2 format with ExchangeRateItem")

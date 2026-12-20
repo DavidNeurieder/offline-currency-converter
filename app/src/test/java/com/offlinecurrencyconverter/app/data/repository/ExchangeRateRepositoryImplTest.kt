@@ -40,6 +40,7 @@ class ExchangeRateRepositoryImplTest {
         historicalRateDao = mockk(relaxed = true)
         frankfurterApi = mockk(relaxed = true)
         responseValidator = mockk()
+        coEvery { responseValidator.filterSupportedCurrencies(any()) } answers { firstArg() }
         coEvery { responseValidator.validateLatest(any(), any(), any()) } returns Result.success(Unit)
         coEvery { responseValidator.validateHistorical(any(), any(), any(), any()) } returns Result.success(Unit)
         currencyInitializer = mockk()
@@ -235,6 +236,23 @@ class ExchangeRateRepositoryImplTest {
     }
 
     @Test
+    fun `fetchLatestRates stores only supported currencies`() = runTest {
+        val rateItems = listOf(
+            ExchangeRateItem("2024-01-15", "EUR", "USD", 1.09),
+            ExchangeRateItem("2024-01-15", "EUR", "BTC", 0.00001)
+        )
+        coEvery { frankfurterApi.getRates("EUR", null) } returns Response.success(rateItems)
+        coEvery { responseValidator.filterSupportedCurrencies(any()) } returns listOf(rateItems[0])
+
+        val result = repository.fetchLatestRates("EUR", emptyList())
+
+        assertTrue(result.isSuccess)
+        coVerify { exchangeRateDao.replaceAll(match { rates ->
+            rates.any { it.targetCurrency == "USD" } && rates.none { it.targetCurrency == "BTC" }
+        }) }
+    }
+
+    @Test
     fun `fetchLatestRates with one malformed rate does not replace cache`() = runTest {
         coEvery { responseValidator.validateLatest(any(), any(), any()) } returns
             Result.failure(SyncErrorException(SyncError.InvalidResponse))
@@ -327,6 +345,24 @@ class ExchangeRateRepositoryImplTest {
             entities[0].baseCurrency == "EUR" &&
             entities[0].targetCurrency == "USD" &&
             entities[0].rate == 1.09
+        }) }
+    }
+
+    @Test
+    fun `fetchAndStoreHistoricalRates stores only supported currencies`() = runTest {
+        val (today, _) = inWindowDates()
+        val rateItems = listOf(
+            ExchangeRateItem(today, "EUR", "USD", 1.09),
+            ExchangeRateItem(today, "EUR", "BTC", 0.00001)
+        )
+        coEvery { frankfurterApi.getHistoricalRates("EUR", null, any(), any()) } returns Response.success(rateItems)
+        coEvery { responseValidator.filterSupportedCurrencies(any()) } returns listOf(rateItems[0])
+
+        val result = repository.fetchAndStoreHistoricalRates()
+
+        assertTrue(result.isSuccess)
+        coVerify { historicalRateDao.replaceAll(match { entities ->
+            entities.any { it.targetCurrency == "USD" } && entities.none { it.targetCurrency == "BTC" }
         }) }
     }
 

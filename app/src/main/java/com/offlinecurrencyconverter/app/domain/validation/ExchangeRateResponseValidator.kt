@@ -112,6 +112,17 @@ class ExchangeRateResponseValidator @Inject constructor(
         return Result.success(Unit)
     }
 
+    /**
+     * Drops rates for assets the app does not support. The API returns crypto and
+     * metal quotes alongside fiat currencies, but only persisted currencies are
+     * convertible, so those rates must be ignored rather than rejected.
+     */
+    suspend fun filterSupportedCurrencies(rates: List<ExchangeRateItem>): List<ExchangeRateItem> {
+        val supportedCurrencies = supportedCurrencies()
+        if (supportedCurrencies.isEmpty()) return rates
+        return rates.filter { it.quote in supportedCurrencies }
+    }
+
     private suspend fun supportedCurrencies(): Set<String> {
         return currencyRepository.getAllCurrencies().first().map { it.code }.toSet()
     }

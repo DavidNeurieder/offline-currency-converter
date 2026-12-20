@@ -8,6 +8,7 @@ import com.offlinecurrencyconverter.app.domain.model.Currency
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import io.mockk.slot
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -117,8 +118,8 @@ class CurrencyRepositoryTest {
     @Test
     fun `fetchAndSaveCurrenciesFromApi saves currencies to database`() = runTest {
         val currencyItems = listOf(
-            CurrencyItem("USD", "840", "US Dollar", "$", null, null),
-            CurrencyItem("EUR", "978", "Euro", "€", null, null)
+            CurrencyItem("USD", "840", "US Dollar", "$", null, null, "currency"),
+            CurrencyItem("EUR", "978", "Euro", "€", null, null, "currency")
         )
         coEvery { frankfurterApi.getCurrencies() } returns Response.success(currencyItems)
         coEvery { currencyDao.getAllCurrencies() } returns flowOf(emptyList())
@@ -128,6 +129,24 @@ class CurrencyRepositoryTest {
         assertTrue(result.isSuccess)
         coVerify { currencyDao.deleteAll() }
         coVerify { currencyDao.insertCurrencies(any()) }
+    }
+
+    @Test
+    fun `fetchAndSaveCurrenciesFromApi filters out non-currency assets`() = runTest {
+        val currencyItems = listOf(
+            CurrencyItem("USD", "840", "US Dollar", "$", null, null, "currency"),
+            CurrencyItem("BTC", null, "Bitcoin", "₿", null, null, "crypto"),
+            CurrencyItem("XAU", null, "Gold", null, null, null, "metal")
+        )
+        coEvery { frankfurterApi.getCurrencies() } returns Response.success(currencyItems)
+        coEvery { currencyDao.getAllCurrencies() } returns flowOf(emptyList())
+        val inserted = slot<List<CurrencyEntity>>()
+        coEvery { currencyDao.insertCurrencies(capture(inserted)) } returns Unit
+
+        val result = currencyRepository.fetchAndSaveCurrenciesFromApi()
+
+        assertTrue(result.isSuccess)
+        assertEquals(listOf("USD"), inserted.captured.map { it.code })
     }
 
     @Test

@@ -61,7 +61,8 @@ class CurrencyRepositoryImpl @Inject constructor(
         return try {
             val response = frankfurterApi.getCurrencies()
             if (response.isSuccessful) {
-                val currencies = response.body() ?: emptyList()
+                // Only fiat currencies are supported; the API also lists crypto and metals.
+                val currencies = (response.body() ?: emptyList()).filter { it.type == "currency" }
                 val existing = runCatching { currencyDao.getAllCurrencies().first() }.getOrNull() ?: emptyList()
                 val existingByCode = existing.associateBy { it.code }
                 val entities = currencies.map { item ->
