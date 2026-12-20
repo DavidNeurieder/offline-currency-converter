@@ -1,6 +1,6 @@
 # Offline Currency Converter
 
-**Version:** 0.8.3
+**Version:** 0.8.4
 
 [<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
      alt="Get it on F-Droid"
@@ -35,6 +35,7 @@ The app fetches exchange rates from the free [Frankfurter API](https://frankfurt
 - **Auto-sync** — rates sync on first install and app updates, not on every launch
 - **Bundled flags** — country flags are built into the app, no network loading
 - **Material Design 3** — modern UI with dynamic theming
+- **High contrast theme** — optional high-contrast light and dark themes with brighter text and darker cards
 - **Privacy first** — no accounts, no tracking, no network permissions at runtime
 
 ## Screenshots

@@ -1,0 +1,4 @@
+Version 0.8.4:
+- New "High Contrast" theme option
+- Dark mode with brighter text and darker cards
+- Fixed cursor jumping when typing amounts with separators

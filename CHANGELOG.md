@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.4
+
+### Added
+- "High Contrast" theme option with dedicated high-contrast light and dark palettes, localized into all supported languages
+
+### Changed
+- Dark mode is easier to read: secondary text is brighter and card surfaces are darker, including wallpaper-based (Material You) color schemes
+
+### Fixed
+- Cursor no longer jumps when a grouping separator is inserted while typing an amount (for example, typing the fourth digit of `1234`)
+- Amount formatting no longer interferes with an active IME composition, which could break input on some keyboards
+
 ## 0.8.3
 
 ### Added
