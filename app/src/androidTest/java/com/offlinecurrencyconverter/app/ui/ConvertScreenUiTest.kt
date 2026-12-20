@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import com.offlinecurrencyconverter.app.MainActivity
 import com.offlinecurrencyconverter.app.R
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
@@ -25,6 +26,16 @@ class ConvertScreenUiTest {
 
     @get:Rule
     val composeTestRule = createAndroidComposeRule<MainActivity>()
+
+    /**
+     * The convert screen shows a loading indicator until currencies are read
+     * from the database, so the amount field may not exist right after launch.
+     */
+    @OptIn(ExperimentalTestApi::class)
+    @Before
+    fun waitForAmountField() {
+        composeTestRule.waitUntilExactlyOneExists(hasTestTag("amount_input"), 10_000)
+    }
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Test
